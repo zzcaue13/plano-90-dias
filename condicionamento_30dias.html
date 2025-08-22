@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano de 30 dias – Condicionamento</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f5f5fa;
+        margin: 0;
+        padding: 0;
+      }
+      header {
+        background-color: #6e4aff;
+        color: #fff;
+        padding: 20px;
+        text-align: center;
+      }
+      .container {
+        max-width: 900px;
+        margin: 20px auto;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        padding: 20px;
+      }
+      .score-board {
+        margin-bottom: 20px;
+      }
+      .progress-bar {
+        background-color: #e0e0ef;
+        border-radius: 5px;
+        overflow: hidden;
+        height: 12px;
+        margin-top: 5px;
+      }
+      .progress-inner {
+        height: 100%;
+        background-color: #6e4aff;
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+      .task {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 15px;
+      }
+      .task input[type="checkbox"] {
+        margin-right: 10px;
+        margin-top: 5px;
+      }
+      .task-details {
+        flex: 1;
+      }
+      .task-title {
+        font-weight: bold;
+      }
+      .badge {
+        background-color: #6e4aff;
+        color: #fff;
+        border-radius: 50%;
+        padding: 4px 8px;
+        font-size: 12px;
+        margin-left: 8px;
+      }
+      .awards {
+        margin-top: 20px;
+      }
+      .awards ul {
+        list-style-type: none;
+        padding-left: 0;
+      }
+      .awards li {
+        margin-bottom: 8px;
+      }
+      .weight {
+        margin-top: 30px;
+        padding-top: 10px;
+        border-top: 1px solid #ddd;
+      }
+      .weight input {
+        width: 100%;
+        padding: 6px;
+        margin-top: 4px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      .weight button {
+        background-color: #6e4aff;
+        color: #fff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .weight button:hover {
+        background-color: #563acf;
+      }
+      #weightOutput {
+        margin-top: 10px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Plano de 30 dias – Condicionamento</h1>
+      <p>Acompanhe seu progresso, pontos e peso!</p>
+    </header>
+    <div class="container">
+      <div class="score-board">
+        <div>Total de Pontos: <span id="totalPoints">0</span></div>
+        <div class="progress-bar">
+          <div class="progress-inner" id="progress"></div>
+        </div>
+      </div>
+      <div id="tasks-list"></div>
+      <div class="awards">
+        <h3>Conquistas</h3>
+        <ul id="awards-list"></ul>
+      </div>
+      <div class="weight">
+        <h3>Indicador de Peso</h3>
+        <p>Preencha seu peso inicial, peso atual e meta de peso para acompanhar a perda de peso.</p>
+        <label>
+          Peso inicial (kg):
+          <input type="number" id="initialWeight" step="0.1">
+        </label>
+        <label>
+          Peso atual (kg):
+          <input type="number" id="currentWeight" step="0.1">
+        </label>
+        <label>
+          Meta de peso (kg):
+          <input type="number" id="goalWeight" step="0.1">
+        </label>
+        <button type="button" onclick="updateWeight()">Atualizar Peso</button>
+        <div id="weightOutput"></div>
+      </div>
+    </div>
+    <script>
+      // Define the list of tasks with titles, descriptions and points
+      const tasks = [
+        { id: 1, title: 'Avaliar condicionamento e planejar', description: 'Antes de iniciar, avalie seu nível atual e, se necessário, consulte um profissional de saúde.', points: 5 },
+        { id: 2, title: '3 sessões de cardio moderado (30 min)', description: 'Faça três sessões de 30 min de caminhada rápida, bicicleta ou dança.', points: 10 },
+        { id: 3, title: '2 sessões de mobilidade/flexibilidade', description: 'Realize duas sessões de alongamentos ou mobilidade articular de 15 minutos.', points: 5 },
+        { id: 4, title: '2 treinos de força inicial', description: 'Faça dois treinos com exercícios de peso corporal que trabalhem todos os grupos musculares.', points: 10 },
+        { id: 5, title: 'Registrar sessões', description: 'Anote duração e esforço percebido após cada treino para acompanhar sua evolução.', points: 5 },
+        { id: 6, title: 'Aumentar cardio para 4 dias', description: 'Realize quatro sessões de 30–40 min de atividade moderada na segunda semana.', points: 10 },
+        { id: 7, title: 'Sessão longa ou intervalada', description: 'Inclua uma sessão mais longa (45–50 min) ou intervalada com segmentos de ritmo acelerado.', points: 10 },
+        { id: 8, title: 'Fortalecimento 2 vezes (aumentar repetições)', description: 'Mantenha dois treinos de força e aumente repetições ou cargas.', points: 8 },
+        { id: 9, title: 'Treino cruzado', description: 'Varie com natação, ciclismo ou dança para reduzir o impacto repetitivo.', points: 5 },
+        { id: 10, title: 'Dia de descanso ativo', description: 'Reserve um dia para caminhada leve ou alongamento durante a segunda semana.', points: 5 },
+        { id: 11, title: 'Sessão de HIIT', description: 'Realize um treino intervalado de alta intensidade de 20 minutos na terceira semana.', points: 10 },
+        { id: 12, title: 'Cardio com inclinação', description: 'Mantenha ao menos 150 min de cardio semanal, adicionando subidas ou ritmo mais rápido.', points: 8 },
+        { id: 13, title: '2–3 treinos de força completos', description: 'Exercícios com pesos ou elásticos que trabalhem todos os grupos musculares.', points: 10 },
+        { id: 14, title: 'Mobilidade/flexibilidade extra', description: 'Inclua alongamentos adicionais após os treinos para melhorar flexibilidade.', points: 5 },
+        { id: 15, title: 'Ajustar alimentação e hidratação', description: 'Ajuste sua dieta e hidrate‑se adequadamente para sustentar o aumento de intensidade.', points: 5 },
+        { id: 16, title: 'Cumprir 150–300 min de cardio', description: 'Na quarta semana, alcance a recomendação de 150–300 min de atividade moderada ou 75–150 min de vigorosa.', points: 12 },
+        { id: 17, title: 'Fortalecimento contínuo 2–3 vezes/semana', description: 'Continue treinando força 2–3 vezes por semana na fase final.', points: 8 },
+        { id: 18, title: 'Sessão intervalada avançada', description: 'Realize um treino intervalado de 20–30 min com maior intensidade.', points: 10 },
+        { id: 19, title: 'Dias de descanso ativo', description: 'Mantenha pelo menos um dia de descanso ativo por semana.', points: 5 },
+        { id: 20, title: 'Avaliar progresso', description: 'Compare tempo, número de repetições e recuperação em relação ao início.', points: 5 },
+        { id: 21, title: 'Celebrar conquistas', description: 'Compartilhe seus resultados e planeje seus próximos passos.', points: 5 }
+      ];
+
+      // Awards thresholds for points and messages
+      const awards = [
+        { threshold: 50, icon: '🥉', message: 'Conquistou 50 pontos – Medalha de Bronze!' },
+        { threshold: 80, icon: '🥈', message: 'Conquistou 80 pontos – Medalha de Prata!' },
+        { threshold: 100, icon: '🥇', message: 'Conquistou 100 pontos – Medalha de Ouro!' }
+      ];
+
+      // Load tasks state, total points and awards state from localStorage
+      let savedState = {};
+      let totalPoints = 0;
+      let awarded = {};
+
+      function loadState() {
+        const stateString = localStorage.getItem('cond30_tasksState');
+        const pointsString = localStorage.getItem('cond30_totalPoints');
+        const awardsString = localStorage.getItem('cond30_awarded');
+        if (stateString) savedState = JSON.parse(stateString);
+        if (pointsString) totalPoints = parseInt(pointsString, 10);
+        if (awardsString) awarded = JSON.parse(awardsString);
+      }
+
+      function saveState() {
+        localStorage.setItem('cond30_tasksState', JSON.stringify(savedState));
+        localStorage.setItem('cond30_totalPoints', totalPoints);
+        localStorage.setItem('cond30_awarded', JSON.stringify(awarded));
+      }
+
+      function renderTasks() {
+        const list = document.getElementById('tasks-list');
+        list.innerHTML = '';
+        tasks.forEach(task => {
+          const item = document.createElement('div');
+          item.className = 'task';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.id = 'task-' + task.id;
+          checkbox.checked = savedState[task.id] || false;
+          checkbox.addEventListener('change', () => toggleTask(task.id));
+          const details = document.createElement('div');
+          details.className = 'task-details';
+          const title = document.createElement('div');
+          title.className = 'task-title';
+          title.textContent = task.title;
+          const desc = document.createElement('div');
+          desc.textContent = task.description;
+          details.appendChild(title);
+          details.appendChild(desc);
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = task.points;
+          item.appendChild(checkbox);
+          item.appendChild(details);
+          item.appendChild(badge);
+          list.appendChild(item);
+        });
+        updateUI();
+      }
+
+      function toggleTask(taskId) {
+        // toggle state
+        savedState[taskId] = !savedState[taskId];
+        // update points
+        if (savedState[taskId]) {
+          const task = tasks.find(t => t.id === taskId);
+          if (task) totalPoints += task.points;
+        } else {
+          const task = tasks.find(t => t.id === taskId);
+          if (task) totalPoints -= task.points;
+        }
+        saveState();
+        updateUI();
+      }
+
+      function updateUI() {
+        // update total points display
+        document.getElementById('totalPoints').textContent = totalPoints;
+        // update progress bar
+        const completed = tasks.filter(t => savedState[t.id]).length;
+        const percent = (completed / tasks.length) * 100;
+        document.getElementById('progress').style.width = percent + '%';
+        // update awards section
+        const awardsList = document.getElementById('awards-list');
+        awards.forEach(award => {
+          if (totalPoints >= award.threshold && !awarded[award.threshold]) {
+            awarded[award.threshold] = true;
+            const li = document.createElement('li');
+            li.textContent = `${award.icon} ${award.message}`;
+            awardsList.appendChild(li);
+          }
+        });
+        saveState();
+      }
+
+      // Weight tracking functions
+      function loadWeight() {
+        const initialWeight = localStorage.getItem('cond30_initialWeight');
+        const currentWeight = localStorage.getItem('cond30_currentWeight');
+        const goalWeight = localStorage.getItem('cond30_goalWeight');
+        if (initialWeight) document.getElementById('initialWeight').value = initialWeight;
+        else document.getElementById('initialWeight').value = 87;
+        if (currentWeight) document.getElementById('currentWeight').value = currentWeight;
+        else document.getElementById('currentWeight').value = 87;
+        if (goalWeight) document.getElementById('goalWeight').value = goalWeight;
+        else document.getElementById('goalWeight').value = '';
+        updateWeightDisplay();
+      }
+
+      function updateWeight() {
+        const initial = parseFloat(document.getElementById('initialWeight').value);
+        const current = parseFloat(document.getElementById('currentWeight').value);
+        const goal = parseFloat(document.getElementById('goalWeight').value);
+        if (!isNaN(initial)) localStorage.setItem('cond30_initialWeight', initial);
+        if (!isNaN(current)) localStorage.setItem('cond30_currentWeight', current);
+        if (!isNaN(goal)) localStorage.setItem('cond30_goalWeight', goal);
+        updateWeightDisplay();
+      }
+
+      function updateWeightDisplay() {
+        const initial = parseFloat(localStorage.getItem('cond30_initialWeight'));
+        const current = parseFloat(localStorage.getItem('cond30_currentWeight'));
+        const goal = parseFloat(localStorage.getItem('cond30_goalWeight'));
+        const output = document.getElementById('weightOutput');
+        if (!initial || !current) {
+          output.textContent = '';
+          return;
+        }
+        const lost = (initial - current).toFixed(1);
+        if (goal && !isNaN(goal)) {
+          const goalDiff = (initial - goal);
+          let percent = 0;
+          if (goalDiff > 0) {
+            percent = ((initial - current) / goalDiff) * 100;
+            if (percent < 0) percent = 0;
+            if (percent > 100) percent = 100;
+          }
+          output.textContent = `Perda: ${lost} kg — Progresso: ${percent.toFixed(1)}% em direção à meta`;
+        } else {
+          output.textContent = `Perda: ${lost} kg`;
+        }
+      }
+
+      // Initialize on page load
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        renderTasks();
+        loadWeight();
+      });
+    </script>
+  </body>
+</html>
