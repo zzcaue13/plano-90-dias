@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano de 90 Dias – Estratégia de Conteúdo</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f8f8f8;
+    color: #333;
+  }
+  header {
+    background: #6a5acd;
+    color: white;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.8em;
+  }
+  main {
+    max-width: 800px;
+    margin: 20px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .section-title {
+    font-size: 1.4em;
+    margin-top: 30px;
+    color: #6a5acd;
+  }
+  .task-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .task-list li {
+    display: flex;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+  }
+  .task-list input[type="checkbox"] {
+    margin-right: 10px;
+    transform: scale(1.2);
+    margin-top: 2px;
+  }
+  .task-content {
+    flex-grow: 1;
+  }
+  .task-title {
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .points {
+    background: #6a5acd;
+    color: white;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+    font-size: 0.9em;
+  }
+  .score-board {
+    background: #eae6ff;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    background: #ddd;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: #6a5acd;
+    width: 0;
+    transition: width 0.3s ease;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Plano de 90 dias – Missões e Gamificação</h1>
+  <p>Acompanhe as etapas concluídas e acumule pontos!</p>
+</header>
+<main>
+  <div class="score-board">
+    <h2>Total de Pontos: <span id="totalPoints">0</span></h2>
+    <div class="progress-bar">
+      <div class="progress-bar-inner" id="progress"></div>
+    </div>
+  </div>
+  <!-- Fase 1 -->
+  <h3 class="section-title">Fase 1 – Preparação (Semanas 1–4)</h3>
+  <ul class="task-list" id="tasks-fase1">
+    <!-- tasks inserted by script -->
+  </ul>
+
+  <!-- Fase 2 -->
+  <h3 class="section-title">Fase 2 – Implementação (Semanas 5–8)</h3>
+  <ul class="task-list" id="tasks-fase2">
+    <!-- tasks inserted by script -->
+  </ul>
+
+  <!-- Fase 3 -->
+  <h3 class="section-title">Fase 3 – Consolidação (Semanas 9–13)</h3>
+  <ul class="task-list" id="tasks-fase3">
+    <!-- tasks inserted by script -->
+  </ul>
+</main>
+<script>
+  /* Lista de tarefas com pontos e fases */
+  const tasks = [
+    { id: 1, fase: 1, title: 'Definir identidade visual (banner, thumbnails, descrição)', desc: 'Ajustar a identidade visual do canal e redes sociais.', points: 5 },
+    { id: 2, fase: 1, title: 'Pesquisar palavras‑chave e otimizar descrição', desc: 'Inserir palavras‑chave relevantes na descrição do canal.', points: 5 },
+    { id: 3, fase: 1, title: 'Gravar e publicar vídeo curto de dica prática', desc: 'Criar um vídeo curto (1–3 min) com uma dica simples, como produtividade, bem‑estar ou organização.', points: 10 },
+    { id: 4, fase: 1, title: 'Planejar roteiros para 3 Reels/TikTok', desc: 'Definir temas rápidos, como hábitos saudáveis, hacks de organização ou frases motivacionais.', points: 5 },
+    { id: 5, fase: 1, title: 'Programar Shorts semanais', desc: 'Planejar e agendar Shorts de 30–60 segundos com conteúdo simples e engajador.', points: 5 },
+    { id: 6, fase: 1, title: 'Lançar Reels/TikToks (mínimo 3)', desc: 'Publicar pelo menos 3 Reels/TikToks com temas variados na primeira fase.', points: 5 },
+
+    { id: 7, fase: 2, title: 'Publicar vídeo de rotina matinal semanal', desc: 'Mostrar sua manhã ou um ritual saudável toda semana.', points: 10 },
+    { id: 8, fase: 2, title: 'Publicar vídeo de produtividade semanal', desc: 'Compartilhar dicas de foco, organização, estudos ou trabalho semanalmente.', points: 10 },
+    { id: 9, fase: 2, title: 'Publicar vídeo de desenvolvimento pessoal semanal', desc: 'Falar sobre mindset, hábitos, autoconhecimento ou histórias inspiradoras.', points: 10 },
+    { id: 10, fase: 2, title: 'Publicar vídeo sobre relações e comunicação semanal', desc: 'Abordar temas de relacionamento, comunicação, networking e comunidade.', points: 10 },
+    { id: 11, fase: 2, title: 'Fazer cross‑promotion de cada vídeo', desc: 'Compartilhar vídeos em todas as redes sociais.', points: 5 },
+    { id: 12, fase: 2, title: 'Responder comentários rapidamente', desc: 'Responder comentários em até 2 h para aumentar engajamento.', points: 5 },
+    { id: 13, fase: 2, title: 'Usar cards, perguntas e enquetes para engajar', desc: 'Inserir cards, perguntas, enquetes e chamadas para ação nos vídeos para gerar interação.', points: 5 },
+
+    { id: 14, fase: 3, title: 'Lançar série de 30 dias de desafios ou hábitos', desc: 'Escolher um tema (ex.: gratidão, leitura diária, exercício) e publicar vídeos relatando o progresso e convidando a audiência a participar.', points: 10 },
+    { id: 15, fase: 3, title: 'Criar desafio de 7 dias com hashtag', desc: 'Lançar um desafio de curta duração com tarefas diárias e uma hashtag exclusiva para engajar o público.', points: 10 },
+    { id: 16, fase: 3, title: 'Live semanal Q&A ou workshop', desc: 'Realizar lives semanais para tirar dúvidas, discutir temas ou fazer mini‑workshops.', points: 10 },
+    { id: 17, fase: 3, title: 'Colaborar com outro criador de lifestyle', desc: 'Produzir conteúdo em parceria com outro criador ou convidado de estilo de vida ou coaching.', points: 10 },
+    { id: 18, fase: 3, title: 'Criar playlist de melhores momentos e tópicos', desc: 'Organizar playlists com os vídeos mais populares e subdivididos por temas.', points: 5 },
+    { id: 19, fase: 3, title: 'Analisar métricas e ajustar conteúdo', desc: 'Revisar métricas e melhorar conteúdos para melhor desempenho.', points: 5 }
+  ];
+
+  // Carrega estado salvo ou inicia com tarefas não concluídas
+  const savedState = JSON.parse(localStorage.getItem('tasksState')) || {};
+
+  function renderTasks() {
+    let totalPoints = 0;
+    const totals = tasks.reduce((acc, t) => {
+      acc.total += t.points;
+      return acc;
+    }, { total: 0 });
+
+    // Render each task in its phase list
+    tasks.forEach(task => {
+      const list = document.getElementById(`tasks-fase${task.fase}`);
+      const li = document.createElement('li');
+      li.className = 'task-item';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.id = `task-${task.id}`;
+      checkbox.checked = savedState[task.id] || false;
+      checkbox.addEventListener('change', () => updateTask(task.id));
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'task-content';
+
+      const title = document.createElement('div');
+      title.className = 'task-title';
+      title.textContent = task.title;
+
+      const desc = document.createElement('div');
+      desc.className = 'task-desc';
+      desc.textContent = task.desc;
+
+      const pointsBadge = document.createElement('div');
+      pointsBadge.className = 'points';
+      pointsBadge.textContent = task.points;
+
+      contentDiv.appendChild(title);
+      contentDiv.appendChild(desc);
+
+      li.appendChild(checkbox);
+      li.appendChild(contentDiv);
+      li.appendChild(pointsBadge);
+
+      list.appendChild(li);
+
+      if (checkbox.checked) {
+        totalPoints += task.points;
+      }
+    });
+    document.getElementById('totalPoints').textContent = totalPoints;
+    updateProgress();
+  }
+
+  function updateTask(taskId) {
+    // toggle state
+    savedState[taskId] = !savedState[taskId];
+    // save to localStorage
+    localStorage.setItem('tasksState', JSON.stringify(savedState));
+    // recompute points
+    const checkboxes = document.querySelectorAll('.task-list input[type="checkbox"]');
+    let newTotal = 0;
+    tasks.forEach(task => {
+      if (savedState[task.id]) {
+        newTotal += task.points;
+      }
+    });
+    document.getElementById('totalPoints').textContent = newTotal;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const totalTasks = tasks.length;
+    const completed = tasks.filter(t => savedState[t.id]).length;
+    const percent = (completed / totalTasks) * 100;
+    document.getElementById('progress').style.width = percent + '%';
+  }
+
+  // Initialize the page
+  renderTasks();
+</script>
+</body>
+</html>
